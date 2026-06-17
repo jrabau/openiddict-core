@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Shim for OpenIddict.EntityFrameworkCore.Models, net10.0 only, no Arcade. -->
+
+  <PropertyGroup>
+    <AssemblyName>OpenIddict.EntityFrameworkCore.Models</AssemblyName>
+    <RootNamespace>OpenIddict.EntityFrameworkCore.Models</RootNamespace>
+    <!-- Mirrors the original: this project does NOT link the shared internal extensions. -->
+    <IncludeInternalExtensions>false</IncludeInternalExtensions>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\src\OpenIddict.EntityFrameworkCore.Models\**\*.cs" />
+  </ItemGroup>
+
+</Project>

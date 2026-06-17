@@ -1,0 +1,144 @@
+<Project>
+
+  <!--
+    ============================================================================
+    PARALLEL net10.0-only / NO-Arcade build infrastructure for OpenIddict.
+
+    This file is intentionally the ROOT Directory.Build.props for every shim
+    under build-net10/. Because MSBuild stops walking up the directory tree at
+    the FIRST Directory.Build.props it finds, the Arcade-based
+    ../Directory.Build.props (which does <Import Sdk="Microsoft.DotNet.Arcade.Sdk" />)
+    is NEVER imported for the shim projects. The original src/*.csproj are left
+    completely untouched.
+
+    The shim .csproj files compile the ORIGINAL .cs sources from ../src/<Project>
+    via <Compile Include="..\..\src\<Project>\**\*.cs" />, producing functionally
+    identical net10.0 assemblies, but built with the plain Microsoft.NET.Sdk only.
+    ============================================================================
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>14.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- The original build signs with the OpenIddict SNK and a public key. We
+         do NOT sign here: there is no InternalsVisibleTo in the server graph,
+         so an unsigned set of assemblies links together cleanly and can be
+         ProjectReference'd by the (unsigned) consumer project. -->
+    <SignAssembly>false</SignAssembly>
+
+    <!-- Disable Central Package Management: every shim pins its package
+         versions explicitly (mirroring the net10.0 column of
+         ../Directory.Packages.props). The neutral Directory.Packages.props in
+         this folder also shields us from the Arcade CPM file above. -->
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+
+    <!-- Be permissive: the goal is a consumable build, not a shipping package. -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <NoWarn>$(NoWarn);CS1591;NU5128;CS1701;CS1702;NU1605</NoWarn>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <EnableNETAnalyzers>false</EnableNETAnalyzers>
+    <IsPackable>false</IsPackable>
+    <NuGetAudit>false</NuGetAudit>
+
+    <!-- The Meziantou polyfill source generator is NOT used here: on net10.0
+         all required BCL APIs are present, so no polyfills are needed. -->
+    <IncludePolyfills>false</IncludePolyfills>
+
+    <!-- All shims live side-by-side in one folder; give each its OWN obj/bin
+         subfolder so their project.assets.json / build graph never collide
+         (a shared obj/ causes MSB4006 circular-dependency and phantom missing
+         references during ProjectReference graph builds). -->
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)obj\$(MSBuildProjectName)\</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(MSBuildThisFileDirectory)bin\$(MSBuildProjectName)\</BaseOutputPath>
+
+    <!-- Every shim explicitly globs its sources from ..\src\<Project>. Disable
+         the SDK's implicit-item discovery so files physically located next to
+         the shims (e.g. generated\OpenIddictResources.g.cs) aren't double-included. -->
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <EnableDefaultEmbeddedResourceItems>false</EnableDefaultEmbeddedResourceItems>
+  </PropertyGroup>
+
+  <!--
+    net10.0 (.NETCoreApp >= 10.0) feature constants. Copied verbatim from
+    ../Directory.Build.targets so the #if branches inside the OpenIddict
+    sources compile exactly as they do in the official build for net10.0.
+  -->
+  <PropertyGroup>
+    <DefineConstants>$(DefineConstants);SUPPORTS_APPLICATION_CONFIGURATION_INITIALIZATION</DefineConstants>
+    <DefineConstants>$(DefineConstants);SUPPORTS_AUTHENTICATION_HANDLER_SELECTION_FALLBACK</DefineConstants>
+    <DefineConstants>$(DefineConstants);SUPPORTS_AUTHENTICATION_HANDLER_TIME_PROVIDER_ARGUMENT</DefineConstants>
+    <DefineConstants>$(DefineConstants);SUPPORTS_AUTHORIZATION_MIDDLEWARE</DefineConstants>
+    <DefineConstants>$(DefineConstants);SUPPORTS_BCL_ASYNC_ENUMERABLE</DefineConstants>
+    <DefineConstants>$(DefineConstants);SUPPORTS_BULK_DBSET_OPERATIONS</DefineConstants>
+    <DefineConstants>$(DefineConstants);SUPPORTS_DBSET_VALUETASK_FINDASYNC</DefineConstants>
+    <DefineConstants>$(DefineConstants);SUPPORTS_ENDPOINT_ROUTING</DefineConstants>
+    <DefineConstants>$(DefineConstants);SUPPORTS_ENVIRONMENT_PROCESS_PATH</DefineConstants>
+    <DefineConstants>$(DefineConstants);SUPPORTS_HEXADECIMAL_STRING_CONVERSION</DefineConstants>
+    <DefineConstants>$(DefineConstants);SUPPORTS_HTTP_CLIENT_DEFAULT_REQUEST_VERSION</DefineConstants>
+    <DefineConstants>$(DefineConstants);SUPPORTS_HTTP_CLIENT_DEFAULT_REQUEST_VERSION_POLICY</DefineConstants>
+    <DefineConstants>$(DefineConstants);SUPPORTS_HTTP_CLIENT_RESILIENCE</DefineConstants>
+    <DefineConstants>$(DefineConstants);SUPPORTS_INT32_RANDOM_NUMBER_GENERATOR_METHODS</DefineConstants>
+    <DefineConstants>$(DefineConstants);SUPPORTS_KESTREL_TLS_HANDSHAKE_CALLBACK_OPTIONS</DefineConstants>
+    <DefineConstants>$(DefineConstants);SUPPORTS_MULTIPLE_VALUES_IN_QUERYHELPERS</DefineConstants>
+    <DefineConstants>$(DefineConstants);SUPPORTS_NAMED_PIPE_STATIC_FACTORY_WITH_ACL</DefineConstants>
+    <DefineConstants>$(DefineConstants);SUPPORTS_ONE_SHOT_HASHING_METHODS</DefineConstants>
+    <DefineConstants>$(DefineConstants);SUPPORTS_ONE_SHOT_KEY_DERIVATION_METHODS</DefineConstants>
+    <DefineConstants>$(DefineConstants);SUPPORTS_OPERATING_SYSTEM_VERSIONS_COMPARISON</DefineConstants>
+    <DefineConstants>$(DefineConstants);SUPPORTS_PEM_ENCODED_KEY_IMPORT</DefineConstants>
+    <DefineConstants>$(DefineConstants);SUPPORTS_REDIRECTION_ON_SIGN_IN</DefineConstants>
+    <DefineConstants>$(DefineConstants);SUPPORTS_TEXT_ELEMENT_ENUMERATOR</DefineConstants>
+    <DefineConstants>$(DefineConstants);SUPPORTS_VALUETASK_COMPLETED_TASK</DefineConstants>
+    <DefineConstants>$(DefineConstants);SUPPORTS_WINFORMS_TASK_DIALOG</DefineConstants>
+    <DefineConstants>$(DefineConstants);SUPPORTS_X509_CHAIN_POLICY_CUSTOM_TRUST_STORE</DefineConstants>
+    <DefineConstants>$(DefineConstants);SUPPORTS_X509_CHAIN_POLICY_DOWNLOAD_MODE</DefineConstants>
+    <DefineConstants>$(DefineConstants);SUPPORTS_X509_CHAIN_POLICY_TRUST_MODE</DefineConstants>
+    <DefineConstants>$(DefineConstants);SUPPORTS_ZLIB_COMPRESSION</DefineConstants>
+
+    <!-- (.NETCoreApp || net472+ || netstandard) -->
+    <DefineConstants>$(DefineConstants);SUPPORTS_ECDSA</DefineConstants>
+    <DefineConstants>$(DefineConstants);SUPPORTS_CERTIFICATE_GENERATION</DefineConstants>
+    <DefineConstants>$(DefineConstants);SUPPORTS_EPHEMERAL_KEY_SETS</DefineConstants>
+    <DefineConstants>$(DefineConstants);SUPPORTS_KEY_DERIVATION_WITH_SPECIFIED_HASH_ALGORITHM</DefineConstants>
+    <DefineConstants>$(DefineConstants);SUPPORTS_RSA_KEY_CREATION_WITH_SPECIFIED_SIZE</DefineConstants>
+
+    <!-- (.NETCoreApp || netstandard2.1) -->
+    <DefineConstants>$(DefineConstants);SUPPORTS_BROTLI_COMPRESSION</DefineConstants>
+    <DefineConstants>$(DefineConstants);SUPPORTS_CURRENT_USER_ONLY_PIPE_OPTION</DefineConstants>
+    <DefineConstants>$(DefineConstants);SUPPORTS_SERVICE_PROVIDER_IN_HTTP_MESSAGE_HANDLER_BUILDER</DefineConstants>
+    <DefineConstants>$(DefineConstants);SUPPORTS_TIME_CONSTANT_COMPARISONS</DefineConstants>
+    <DefineConstants>$(DefineConstants);SUPPORTS_WEB_INTEGRATION_IN_GENERIC_HOST</DefineConstants>
+
+    <!-- (.NETCoreApp >= 9.0) -->
+    <DefineConstants>$(DefineConstants);SUPPORTS_CERTIFICATE_LOADER</DefineConstants>
+    <DefineConstants>$(DefineConstants);SUPPORTS_JSON_ELEMENT_DEEP_EQUALS</DefineConstants>
+    <DefineConstants>$(DefineConstants);SUPPORTS_JSON_ELEMENT_PROPERTY_COUNT</DefineConstants>
+    <DefineConstants>$(DefineConstants);SUPPORTS_KEYED_HTTP_CLIENT_RESOLUTION</DefineConstants>
+    <DefineConstants>$(DefineConstants);SUPPORTS_TYPE_DESCRIPTOR_TYPE_REGISTRATION</DefineConstants>
+    <DefineConstants>$(DefineConstants);SUPPORTS_X509_CHAIN_POLICY_CLONING</DefineConstants>
+    <DefineConstants>$(DefineConstants);SUPPORTS_X509_CHAIN_POLICY_VERIFICATION_TIME_MODE</DefineConstants>
+
+    <!-- (.NETCoreApp >= 10.0) -->
+    <DefineConstants>$(DefineConstants);SUPPORTS_ASYNC_LINQ</DefineConstants>
+    <DefineConstants>$(DefineConstants);SUPPORTS_RELAXED_URI_LIMITS</DefineConstants>
+  </PropertyGroup>
+
+  <!--
+    Replicates the IncludeInternalExtensions mechanism from
+    ../Directory.Build.props: the shared OpenIddict.Extensions helpers/polyfills
+    are linked into every shim that opts in (i.e. all of them except the ones
+    that set IncludeInternalExtensions=false, mirroring the originals). The
+    OpenIddictPolyfills.cs file uses C# 14 extension members, hence LangVersion 14.
+  -->
+  <PropertyGroup>
+    <IncludeInternalExtensions Condition=" '$(IncludeInternalExtensions)' == '' ">true</IncludeInternalExtensions>
+  </PropertyGroup>
+
+  <ItemGroup Condition=" '$(IncludeInternalExtensions)' == 'true' ">
+    <Compile Include="$(MSBuildThisFileDirectory)..\shared\OpenIddict.Extensions\*.cs" Visible="false" />
+    <Using Include="OpenIddict.Extensions" />
+  </ItemGroup>
+
+</Project>

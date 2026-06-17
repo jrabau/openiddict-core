@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Shim for OpenIddict.Server, net10.0 only, no Arcade. -->
+
+  <PropertyGroup>
+    <AssemblyName>OpenIddict.Server</AssemblyName>
+    <RootNamespace>OpenIddict.Server</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\src\OpenIddict.Server\**\*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="OpenIddict.Abstractions.Build.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.7" />
+    <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.16.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="OpenIddict.Abstractions" />
+    <Using Include="OpenIddict.Abstractions.OpenIddictConstants" Static="true" />
+    <Using Include="OpenIddict.Abstractions.OpenIddictResources" Alias="SR" />
+    <Using Include="OpenIddict.Server.OpenIddictServerEvents" Static="true" />
+    <Using Include="OpenIddict.Server.OpenIddictServerHandlers" Static="true" />
+    <Using Include="OpenIddict.Server.OpenIddictServerHandlerFilters" Static="true" />
+  </ItemGroup>
+
+</Project>

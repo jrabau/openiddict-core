@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Shim for OpenIddict.EntityFrameworkCore, net10.0 only, no Arcade. -->
+
+  <PropertyGroup>
+    <AssemblyName>OpenIddict.EntityFrameworkCore</AssemblyName>
+    <RootNamespace>OpenIddict.EntityFrameworkCore</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\src\OpenIddict.EntityFrameworkCore\**\*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="OpenIddict.Core.Build.csproj" />
+    <ProjectReference Include="OpenIddict.EntityFrameworkCore.Models.Build.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.7" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="OpenIddict.Abstractions" />
+    <Using Include="OpenIddict.Abstractions.OpenIddictConstants" Static="true" />
+    <Using Include="OpenIddict.Abstractions.OpenIddictResources" Alias="SR" />
+    <Using Include="Microsoft.EntityFrameworkCore" />
+    <Using Include="Microsoft.EntityFrameworkCore.Infrastructure" />
+    <Using Include="Microsoft.EntityFrameworkCore.Storage" />
+  </ItemGroup>
+
+</Project>

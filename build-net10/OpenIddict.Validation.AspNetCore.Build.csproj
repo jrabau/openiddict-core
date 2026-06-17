@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Shim for OpenIddict.Validation.AspNetCore, net10.0 only, no Arcade. -->
+
+  <PropertyGroup>
+    <AssemblyName>OpenIddict.Validation.AspNetCore</AssemblyName>
+    <RootNamespace>OpenIddict.Validation.AspNetCore</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\src\OpenIddict.Validation.AspNetCore\**\*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="OpenIddict.Validation.Build.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Security.Cryptography.Xml" Version="10.0.7" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Microsoft.AspNetCore.Authentication" />
+    <Using Include="Microsoft.AspNetCore.Http" />
+    <Using Include="OpenIddict.Abstractions" />
+    <Using Include="OpenIddict.Abstractions.OpenIddictConstants" Static="true" />
+    <Using Include="OpenIddict.Abstractions.OpenIddictResources" Alias="SR" />
+    <Using Include="OpenIddict.Validation.OpenIddictValidationEvents" Static="true" />
+    <Using Include="OpenIddict.Validation.OpenIddictValidationHandlers" Static="true" />
+    <Using Include="OpenIddict.Validation.OpenIddictValidationHandlerFilters" Static="true" />
+    <Using Include="OpenIddict.Validation.AspNetCore.OpenIddictValidationAspNetCoreHandlers" Static="true" />
+    <Using Include="OpenIddict.Validation.AspNetCore.OpenIddictValidationAspNetCoreHandlerFilters" Static="true" />
+  </ItemGroup>
+
+</Project>

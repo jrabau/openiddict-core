@@ -1,0 +1,13 @@
+<Project>
+
+  <!--
+    Neutral, empty CPM file. Its presence stops MSBuild from walking up to the
+    Arcade ../Directory.Packages.props. CPM is disabled anyway
+    (ManagePackageVersionsCentrally=false in Directory.Build.props); every shim
+    pins its package versions explicitly.
+  -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+
+</Project>

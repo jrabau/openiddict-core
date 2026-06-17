@@ -1,0 +1,12 @@
+<Project>
+
+  <!--
+    Empty parallel Directory.Build.targets. Its presence stops MSBuild from
+    walking up to the Arcade ../Directory.Build.targets (which does
+    <Import Sdk="Microsoft.DotNet.Arcade.Sdk" /> and defines per-TFM constants,
+    resource-visibility overrides, etc.). All net10.0 constants are reproduced
+    in Directory.Build.props; the resource-visibility override lives in
+    OpenIddict.Abstractions.Build.csproj where the .resx actually is.
+  -->
+
+</Project>
